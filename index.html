@@ -1,55 +1,138 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión</title>
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f2f2f2; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .container { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 300px; text-align: center; }
-        
-        /* Estilo para el campo de contraseña */
-        input[type="password"], input[type="text"] { 
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .container { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
             width: 100%; 
-            padding: 10px; 
-            margin: 10px 0; 
-            border: 1px solid #ccc; 
-            border-radius: 4px; 
-            font-size: 16px;
+            max-width: 350px; 
+            text-align: center; 
+        }
+        
+        h2 { 
+            margin-bottom: 20px; 
+            color: #333; 
+            font-size: 24px;
         }
 
-        /* El botón del ojo */
-        .password-container { position: relative; display: inline-block; width: 100%; }
+        /* Estilos de los inputs */
+        input[type="email"], input[type="password"] { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            box-sizing: border-box; /* Asegura que el padding no rompa el ancho */
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #4285f4;
+            outline: none;
+        }
+
+        /* Contenedor del password para el ojo */
+        .password-container { 
+            position: relative; 
+            width: 100%; 
+        }
+
+        /* El icono del ojo */
         .toggle-password {
             position: absolute;
-            right: 10px;
+            right: 12px;
             top: 50%;
             transform: translateY(-50%);
             cursor: pointer;
-            font-size: 18px;
+            font-size: 20px;
             user-select: none;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+        
+        .toggle-password:hover {
+            opacity: 1;
         }
 
-        button { width: 100%; padding: 10px; background-color: #4285f4; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        button:hover { background-color: #357ae8; }
-        h2 { margin-bottom: 20px; color: #333; }
+        /* Botón de enviar */
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #4285f4; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover { 
+            background-color: #357ae8; 
+        }
+
+        /* Mensaje de éxito oculto por defecto */
+        #successMessage {
+            display: none;
+            color: #0f9d58;
+            margin-top: 15px;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2>Iniciar Sesión</h2>
+        <h2>Bienvenido</h2>
         
-        <!-- Campo de Email -->
-        <input type="email" name="email" placeholder="Correo electrónico" required>
+        <!-- 
+          IMPORTANTE PARA NETLIFY:
+          1. name="login": Es el nombre interno del formulario.
+          2. data-netlify="true": Activa el sistema de Netlify.
+          3. method="POST": Método de envío.
+        -->
+        <form name="login" method="POST" data-netlify="true">
+            
+            <!-- Campo Email -->
+            <input type="email" name="email" placeholder="Correo electrónico" required autocomplete="off">
 
-        <!-- Campo de Contraseña con Ojo -->
-        <div class="password-container">
-            <input type="password" id="passField" name="password" placeholder="Contraseña" required>
-            <span class="toggle-password" onclick="togglePassword()">👁️</span>
-        </div>
+            <!-- Campo Contraseña con Ojo -->
+            <div class="password-container">
+                <input type="password" id="passField" name="password" placeholder="Contraseña" required autocomplete="off">
+                <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            </div>
 
-        <button type="submit">Siguiente</button>
+            <!-- 
+              CAMPO OCULTO OBLIGATORIO:
+              Sin esto, Netlify no sabrá qué formulario es si hay más de uno.
+            -->
+            <input type="hidden" name="form-name" value="login" />
+
+            <button type="submit">Siguiente</button>
+        </form>
+
+        <div id="successMessage">¡Enviado correctamente!</div>
     </div>
 
     <script>
+        // Función para mostrar/ocultar la contraseña
         function togglePassword() {
             var passField = document.getElementById("passField");
             if (passField.type === "password") {
@@ -58,6 +141,27 @@
                 passField.type = "password";
             }
         }
+
+        // Opcional: Mostrar mensaje de éxito sin recargar la página
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            // Nota: Netlify maneja el envío asíncrono, pero si quieres un efecto visual inmediato:
+            // Puedes descomentar las siguientes líneas si prefieres no recargar la página completa
+            /*
+            e.preventDefault();
+            const formData = new FormData(form);
+            fetch('/', {
+                method: 'POST',
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams(formData).toString()
+            })
+            .then(() => {
+                document.getElementById('successMessage').style.display = 'block';
+                form.reset();
+            })
+            .catch((error) => alert(error));
+            */
+        });
     </script>
 </body>
 </html>
